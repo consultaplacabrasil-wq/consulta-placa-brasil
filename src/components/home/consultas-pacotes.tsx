@@ -88,11 +88,10 @@ export function ConsultasPacotes() {
       <div className="mx-auto max-w-6xl">
         <div className="text-center mb-10">
           <h2 className="text-3xl font-bold text-[#0F172A] md:text-4xl">
-            Veja nossas outras consultas
+            Consultas disponíveis
           </h2>
           <p className="mt-4 text-[#64748B] max-w-2xl mx-auto">
-            Diversas opções de consulta para você ter muito mais segurança durante
-            a negociação de veículos usados e seminovos.
+            Mais segurança na negociação de veículos usados e seminovos.
           </p>
           <p className="mt-1 text-[#64748B]">
             Consulte agora e faça a melhor escolha!

@@ -24,22 +24,19 @@ import {
 
 import { ConsultaGratisHero } from "@/components/consulta/consulta-gratis-hero";
 import { ConsultasPacotes } from "@/components/home/consultas-pacotes";
-import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { FaqSection } from "@/components/home/faq-section";
 
 export const metadata: Metadata = {
   title: "Consultar Placa de Veículo, Carro e Moto",
   description:
-    "Consulte qualquer veículo pela placa. Relatório completo com histórico, sinistro, leilão, gravame, débitos e multas. Resultado instantâneo.",
+    "Consulte um veículo pela placa. Relatório com dados da base nacional (SENATRAN): características, situação, licenciamento, restrições, roubo/furto, leilão e recall.",
   alternates: {
     canonical: "https://consultaplacabrasil.com",
   },
 };
 
 const stats = [
-  { icon: Users, label: "Consultas realizadas", value: "10.000+" },
   { icon: MapPin, label: "Estados cobertos", value: "27 + DF" },
-  { icon: Star, label: "Satisfação", value: "4.8/5" },
   { icon: Zap, label: "Tempo médio", value: "< 10s" },
 ];
 
@@ -52,14 +49,14 @@ const steps = [
   },
   {
     icon: FileText,
-    title: "Veja o preview",
-    description: "Confira os dados básicos gratuitamente",
+    title: "Valide a placa",
+    description: "Confira gratuitamente se a placa é válida",
     color: "bg-[#FF4D30]",
   },
   {
     icon: CreditCard,
     title: "Compre o relatório",
-    description: "Escolha o tipo de relatório e pague com Pix ou cartão",
+    description: "Informe a finalidade e pague com Pix ou cartão",
     color: "bg-[#FF4D30]",
   },
 ];
@@ -68,7 +65,7 @@ const benefits = [
   {
     icon: Shield,
     title: "Segurança na compra",
-    description: "Evite veículos com sinistro, roubo ou leilão oculto",
+    description: "Verifique registro de roubo, leilão e restrições antes de fechar",
   },
   {
     icon: Zap,
@@ -87,13 +84,13 @@ const benefits = [
   },
   {
     icon: Clock,
-    title: "Histórico completo",
-    description: "Proprietários, quilometragem, manutenção e mais",
+    title: "Restrições e alertas",
+    description: "Restrições no registro, restrição judicial e recall",
   },
   {
     icon: Receipt,
-    title: "Débitos e multas",
-    description: "IPVA, licenciamento e multas detalhadas",
+    title: "Licenciamento",
+    description: "Exercício, emissão e validade do CRLV",
   },
 ];
 
@@ -146,7 +143,7 @@ export default function HomePage() {
       {/* Trust Bar */}
       <section className="border-b border-gray-100 bg-white py-8">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+          <div className="mx-auto grid max-w-md grid-cols-2 gap-6">
             {stats.map((stat) => (
               <div key={stat.label} className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF5F3]">
@@ -239,8 +236,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <TestimonialsSection />
 
       {/* FAQ */}
       <FaqSection />
@@ -341,17 +336,14 @@ export default function HomePage() {
               "Consulta veicular",
               "Consulta de placa",
               "Relatório veicular",
-              "Histórico de veículos",
-              "Tabela FIPE",
-              "Sinistro veicular",
-              "Gravame",
-              "Débitos veiculares",
+              "Restrições veiculares",
+              "Recall",
             ],
           }),
         }}
       />
 
-      {/* Schema Markup — SoftwareApplication with ratings (rich snippets with stars) */}
+      {/* Schema Markup — SoftwareApplication */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -363,25 +355,9 @@ export default function HomePage() {
             applicationCategory: "UtilitiesApplication",
             operatingSystem: "Web",
             description:
-              "Consulte qualquer veículo pela placa e receba relatório completo com histórico, sinistro, leilão, gravame, débitos e multas.",
-            offers: {
-              "@type": "AggregateOffer",
-              lowPrice: "13.90",
-              highPrice: "64.90",
-              priceCurrency: "BRL",
-              offerCount: "5",
-              availability: "https://schema.org/InStock",
-            },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.8",
-              reviewCount: "2847",
-              ratingCount: "3120",
-              bestRating: "5",
-              worstRating: "1",
-            },
+              "Consulte um veículo pela placa. Relatório com dados da base nacional (SENATRAN): características, situação, licenciamento, restrições, roubo/furto, leilão e recall.",
             featureList:
-              "Consulta de placa, Relatório de sinistro, Histórico de leilão, Gravame, Débitos e multas, Tabela FIPE, Consulta por chassi, Consulta Renavam",
+              "Consulta por placa, Dados cadastrais, Licenciamento, Restrições, Indicador de roubo e furto, Indicador de leilão, Recall, Conferência de chassi",
             screenshot: "https://consultaplacabrasil.com/opengraph-image",
             author: {
               "@type": "Organization",
@@ -391,7 +367,7 @@ export default function HomePage() {
         }}
       />
 
-      {/* Schema Markup — Service offerings (Google understands service types) */}
+      {/* Schema Markup — Service */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -401,7 +377,7 @@ export default function HomePage() {
             name: "Consulta Placa Veicular",
             serviceType: "Consulta de Placa de Veículo",
             description:
-              "Serviço de consulta veicular completa pela placa do veículo. Relatório com dados cadastrais, histórico de proprietários, sinistro, leilão, gravame, débitos, multas e tabela FIPE.",
+              "Consulte um veículo pela placa. Relatório com dados da base nacional (SENATRAN): características, situação, licenciamento, restrições, roubo/furto, leilão e recall.",
             provider: {
               "@type": "Organization",
               name: "Consulta Placa Brasil",
@@ -415,72 +391,6 @@ export default function HomePage() {
               "@type": "Audience",
               audienceType:
                 "Compradores de veículos, Lojistas de usados, Despachantes",
-            },
-            hasOfferCatalog: {
-              "@type": "OfferCatalog",
-              name: "Consultas Veiculares",
-              itemListElement: [
-                {
-                  "@type": "Offer",
-                  itemOffered: {
-                    "@type": "Service",
-                    name: "Veículo Completo",
-                    description:
-                      "Consulta completa com todos os dados do veículo, sinistro, leilão, gravame, débitos e multas",
-                  },
-                  price: "64.90",
-                  priceCurrency: "BRL",
-                  availability: "https://schema.org/InStock",
-                },
-                {
-                  "@type": "Offer",
-                  itemOffered: {
-                    "@type": "Service",
-                    name: "Veículo Essencial",
-                    description:
-                      "Informações essenciais sobre o veículo para negociar com segurança",
-                  },
-                  price: "45.90",
-                  priceCurrency: "BRL",
-                  availability: "https://schema.org/InStock",
-                },
-                {
-                  "@type": "Offer",
-                  itemOffered: {
-                    "@type": "Service",
-                    name: "Leilão + Dados do Veículo",
-                    description:
-                      "Informações sobre veículo de leilão para evitar prejuízos",
-                  },
-                  price: "34.90",
-                  priceCurrency: "BRL",
-                  availability: "https://schema.org/InStock",
-                },
-                {
-                  "@type": "Offer",
-                  itemOffered: {
-                    "@type": "Service",
-                    name: "Gravame",
-                    description:
-                      "Status de financiamento do veículo para evitar problemas na transferência",
-                  },
-                  price: "14.90",
-                  priceCurrency: "BRL",
-                  availability: "https://schema.org/InStock",
-                },
-                {
-                  "@type": "Offer",
-                  itemOffered: {
-                    "@type": "Service",
-                    name: "Dados Cadastrais do Veículo",
-                    description:
-                      "Dados cadastrais nacionais e estaduais do veículo",
-                  },
-                  price: "13.90",
-                  priceCurrency: "BRL",
-                  availability: "https://schema.org/InStock",
-                },
-              ],
             },
           }),
         }}

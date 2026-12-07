@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Consulta Placa Brasil",
   },
   description:
-    "Consulte qualquer veículo pela placa. Pesquise placa de carro, moto ou caminhão e receba relatório completo com histórico, sinistro, leilão, gravame, débitos e multas. Resultado instantâneo.",
+    "Consulte um veículo pela placa. Relatório com dados da base nacional (SENATRAN): características, situação, licenciamento, restrições, roubo/furto, leilão e recall.",
   keywords: [
     "consulta placa",
     "consultar placa",
@@ -32,12 +32,10 @@ export const metadata: Metadata = {
     "consulta placa moto",
     "verificar placa",
     "relatório veicular",
-    "sinistro",
+    "roubo e furto",
     "leilão",
-    "gravame",
-    "débitos veículo",
-    "multas",
-    "FIPE",
+    "restrições do veículo",
+    "recall",
     "consulta placa mercosul",
   ],
   authors: [{ name: "Consulta Placa Brasil" }],
@@ -48,13 +46,13 @@ export const metadata: Metadata = {
     siteName: "Consulta Placa Brasil",
     title: "Consulta Placa Brasil | Consultar Placa de Veículo",
     description:
-      "Consulte qualquer veículo pela placa. Relatório completo com histórico, sinistro, leilão, gravame, débitos e multas. Resultado instantâneo.",
+      "Consulte um veículo pela placa. Relatório com dados da base nacional (SENATRAN): características, situação, licenciamento, restrições, roubo/furto, leilão e recall.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Consulta Placa Brasil | Consultar Placa de Veículo",
     description:
-      "Consulte qualquer veículo pela placa. Relatório completo com histórico, sinistro, leilão, gravame, débitos e multas.",
+      "Consulte um veículo pela placa. Relatório com dados da base nacional (SENATRAN): características, situação, licenciamento, restrições, roubo/furto, leilão e recall.",
   },
   alternates: {
     canonical: "https://consultaplacabrasil.com",

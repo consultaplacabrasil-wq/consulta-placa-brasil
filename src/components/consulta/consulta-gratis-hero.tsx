@@ -183,11 +183,10 @@ export function ConsultaGratisHero() {
           {/* Conversão */}
           <div className="border-t border-gray-100 bg-[#F8FAFC] px-5 py-6 text-center">
             <h4 className="text-lg font-bold text-[#0F172A]">
-              Quer o histórico completo deste veículo?
+              Quer o relatório deste veículo?
             </h4>
             <p className="mx-auto mt-1 max-w-xl text-sm text-[#64748B]">
-              Leilão, sinistro, débitos, multas, gravame, roubo/furto, recall e muito
-              mais. Não compre nem venda no escuro.
+              Situação, licenciamento, restrições, roubo/furto, leilão e recall. Não compre nem venda no escuro.
             </p>
             <button
               onClick={irParaConsultas}
@@ -224,7 +223,7 @@ export function ConsultaGratisHero() {
           </p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-[#64748B]">
             A <strong className="text-[#0F172A]">consulta completa</strong> acessa
-            bases mais amplas, com histórico, débitos, multas, leilão, gravame e mais.
+            a base nacional, com situação, restrições, roubo/furto, leilão e recall.
           </p>
           <button
             onClick={irParaConsultas}

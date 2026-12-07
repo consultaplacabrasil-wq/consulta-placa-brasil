@@ -20,7 +20,7 @@ const defaultFaqs = [
   },
   {
     question: "Como funciona a consulta veicular?",
-    answer: "Basta digitar a placa do veículo no campo de busca da página inicial. Você verá um preview gratuito com dados básicos. Para o relatório completo com histórico, sinistro, leilão, gravame, débitos e multas, escolha o tipo de consulta e realize o pagamento.",
+    answer: "Digite a placa na página inicial para validá-la gratuitamente. Para o relatório, crie sua conta, informe a finalidade da consulta (compra, venda ou negociação) e realize o pagamento.",
     category: "consulta",
   },
   {
@@ -30,7 +30,7 @@ const defaultFaqs = [
   },
   {
     question: "Quais informações aparecem no relatório?",
-    answer: "O relatório pode incluir dados cadastrais, histórico de proprietários, registro de sinistro, leilão, roubo/furto, gravame (financiamento), débitos de IPVA, multas, recall pendente, quilometragem e valor na tabela FIPE.",
+    answer: "Características e situação do veículo, licenciamento, restrições registradas, indicadores de roubo/furto, leilão e restrição judicial, recall e comunicação de venda. Não inclui valores de débitos e multas, histórico de proprietários, sinistro nem quilometragem.",
     category: "consulta",
   },
   {
@@ -40,7 +40,7 @@ const defaultFaqs = [
   },
   {
     question: "Preciso criar conta para consultar uma placa?",
-    answer: "Não é obrigatório. A consulta básica pode ser feita sem cadastro. Para acessar relatórios completos e histórico de consultas, recomendamos criar uma conta gratuita.",
+    answer: "Para validar a placa, não. Para obter o relatório, sim: a conta gratuita é necessária para registrar a finalidade da consulta.",
     category: "consulta",
   },
   {
@@ -50,7 +50,7 @@ const defaultFaqs = [
   },
   {
     question: "O que é gravame e como saber se o veículo tem?",
-    answer: "Gravame é um registro de financiamento ativo sobre o veículo. Enquanto houver gravame, o veículo não pode ser transferido sem a anuência do banco. Nosso relatório completo informa se existe gravame ativo e qual instituição financeira é a credora.",
+    answer: "Gravame é um registro de financiamento sobre o veículo. Enquanto ele existir, a transferência depende do banco. O relatório informa as restrições que constam no registro do veículo, mas não traz o contrato nem os dados do financiamento.",
     category: "consulta",
   },
   // Pagamento
@@ -61,7 +61,7 @@ const defaultFaqs = [
   },
   {
     question: "Quanto custa a consulta?",
-    answer: "Temos diferentes opções a partir de R$ 13,90. A consulta básica gratuita mostra dados cadastrais, e os relatórios pagos incluem informações detalhadas como sinistro, leilão, gravame e débitos. Confira todas as opções na página inicial.",
+    answer: "O preço vigente do relatório é exibido antes do pagamento. A validação da placa é gratuita.",
     category: "pagamento",
   },
   {

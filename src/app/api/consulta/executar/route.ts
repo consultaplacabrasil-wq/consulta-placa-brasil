@@ -4,6 +4,9 @@ import { reportRequests, reports } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { executarConsulta } from "@/lib/apibrasil";
+import { fonteSenatranAtiva } from "@/lib/senatran/config";
+import { consultarSenatran } from "@/lib/senatran/consultar";
+import { ErroSenatran } from "@/lib/senatran/erros";
 import { mapReportType } from "@/lib/utils/report-type";
 import { getOrCreateInsights } from "@/lib/modelo/insights-cache";
 import {
@@ -146,10 +149,13 @@ export async function POST(req: NextRequest) {
     // Determine which API service to use
     const apiService = request.apiService || "premium";
 
-    // Execute the consultation via APIBrasil
+    // Fonte: SENATRAN (iMonitore + SERPRO) quando CONSULTA_FONTE=senatran;
+    // caso contrário, a fonte anterior (APIBrasil).
     let resultado;
     try {
-      resultado = await executarConsulta(formattedPlate, apiService);
+      resultado = fonteSenatranAtiva()
+        ? await consultarSenatran(formattedPlate, requestId)
+        : await executarConsulta(formattedPlate, apiService);
     } catch (err) {
       await audit("failed", {
         requestId,
@@ -214,6 +220,11 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Erro ao executar consulta:", error);
+
+    // A fonte SENATRAN já traz a mensagem de tela e o status adequados.
+    if (error instanceof ErroSenatran) {
+      return NextResponse.json({ error: error.mensagemUsuario }, { status: error.status });
+    }
 
     let userMessage = "Erro ao processar consulta. Tente novamente em alguns instantes.";
     if (error instanceof Error) {

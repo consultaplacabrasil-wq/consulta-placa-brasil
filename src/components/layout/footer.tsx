@@ -42,8 +42,7 @@ export function Footer() {
               />
             </Link>
             <p className="text-sm leading-relaxed text-gray-400">
-              Consulte qualquer veículo pela placa. Relatório completo com
-              histórico, sinistro, leilão, débitos, multas e mais.
+              Consulta veicular pela placa: dados cadastrais, restrições, roubo/furto, leilão e recall.
             </p>
             <div className="space-y-2.5 text-sm text-gray-400">
               <div className="flex items-center gap-2">

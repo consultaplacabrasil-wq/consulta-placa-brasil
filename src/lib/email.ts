@@ -70,8 +70,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
       <h2 style="color:#0F172A;font-size:21px;margin:0 0 14px;">Bem-vindo, ${name}! 🎉</h2>
       <p style="color:#475569;font-size:15px;line-height:1.7;margin:0 0 16px;">
         Sua conta na <strong>Consulta Placa Brasil</strong> foi criada com sucesso!
-        Agora você pode consultar qualquer veículo pela placa com relatórios completos:
-        débitos, multas, gravame, leilão, roubo/furto e muito mais.
+        Agora você pode consultar veículos pela placa: dados cadastrais, restrições, roubo/furto, leilão, recall e mais.
       </p>
       ${button(`${SITE_URL}/painel`, "Acessar meu painel")}
       <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin:16px 0 0;">

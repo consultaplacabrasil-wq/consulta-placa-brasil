@@ -1,6 +1,6 @@
 export const APP_NAME = "Consulta Placa Brasil";
 export const APP_DESCRIPTION =
-  "Consulte qualquer veículo pela placa. Relatório completo com histórico, sinistro, leilão, débitos, multas e mais.";
+  "Consulte um veículo pela placa. Relatório com dados da base nacional (SENATRAN): características, situação, licenciamento, restrições, roubo/furto, leilão e recall.";
 export const APP_URL = "https://consultaplacabrasil.com";
 
 export const REPORT_PRICES = {
@@ -10,36 +10,27 @@ export const REPORT_PRICES = {
 } as const;
 
 
+// Um único relatório: o que a base nacional (SENATRAN) autorizada entrega.
+// Não anunciar aqui nada que o relatório não traga.
+export const OFERTA_ITENS = [
+  "Marca, modelo, ano e cor",
+  "Ficha técnica do registro",
+  "Situação do veículo",
+  "Licenciamento (CRLV)",
+  "Restrições no registro",
+  "Indicador de restrição judicial",
+  "Roubo e furto",
+  "Indicador de leilão",
+  "Recall do fabricante",
+  "Comunicação de venda",
+  "Conferência de chassi e motor",
+  "Relatório em PDF",
+] as const;
+
 export const REPORT_FEATURES = {
-  basic: [
-    "Dados cadastrais",
-    "Situação do veículo",
-    "Tipo de veículo",
-    "UF de registro",
-    "Indicador de sinistro",
-    "Indicador de leilão",
-  ],
-  complete: [
-    "Tudo do Básico",
-    "Histórico de proprietários",
-    "Detalhes de sinistro",
-    "Histórico de leilão",
-    "Registro de roubo/furto",
-    "Restrições administrativas",
-    "Gravames/financiamento",
-    "Débitos e multas",
-    "Recall pendente",
-    "Quilometragem",
-    "Tabela FIPE",
-  ],
-  premium: [
-    "Tudo do Completo",
-    "Score de risco (0-100)",
-    "Análise de desvalorização",
-    "Custo estimado de manutenção",
-    "Comparativo de mercado",
-    "Selo de verificação QR",
-  ],
+  basic: ["Validação do formato da placa"],
+  complete: OFERTA_ITENS,
+  premium: OFERTA_ITENS,
 } as const;
 
 export const COLORS = {

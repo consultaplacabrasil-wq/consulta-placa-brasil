@@ -4,13 +4,13 @@ import { Search, ShieldCheck, FileSearch, Car } from "lucide-react";
 const CTA_VARIANTES = [
   {
     titulo: "Vai comprar um veículo? Consulte a placa antes!",
-    subtitulo: "Verifique histórico, sinistro, leilão e débitos",
+    subtitulo: "Verifique restrições, roubo/furto, leilão e recall",
     botao: "Consultar Placa",
     icon: Search,
   },
   {
     titulo: "Cheque a documentação antes de fechar negócio",
-    subtitulo: "Consulte dados completos do veículo pela placa",
+    subtitulo: "Consulte a situação do veículo pela placa",
     botao: "Verificar Agora",
     icon: FileSearch,
   },

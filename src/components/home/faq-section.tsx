@@ -19,7 +19,7 @@ const faqsByCategory: Record<string, FaqItem[]> = {
     {
       question: "É possível pesquisar placa de carro gratuitamente?",
       answer:
-        "Sim, a consulta básica é gratuita e mostra dados cadastrais do veículo. Para relatórios completos com histórico de sinistro, leilão, gravame e débitos, oferecemos diferentes opções de consulta.",
+        "A validação da placa é gratuita e confirma se o formato é válido. Os dados do veículo são liberados no relatório pago, após a declaração da finalidade da consulta.",
     },
     {
       question: "Como puxar placa de carro pelo celular?",
@@ -34,12 +34,12 @@ const faqsByCategory: Record<string, FaqItem[]> = {
     {
       question: "Quais informações aparecem na consulta veicular?",
       answer:
-        "O relatório pode incluir dados cadastrais, histórico de proprietários, registro de sinistro, leilão, roubo/furto, gravame, débitos, multas, recall pendente, quilometragem e tabela FIPE.",
+        "Características e situação do veículo, licenciamento, restrições registradas, indicadores de roubo/furto, leilão e restrição judicial, recall e comunicação de venda. Não inclui valores de débitos e multas.",
     },
     {
       question: "É possível consultar o chassi pela placa?",
       answer:
-        "Sim, nosso relatório inclui o número do chassi e o Renavam do veículo, além de todos os dados cadastrais nacionais e estaduais.",
+        "O relatório traz o Renavam e o chassi parcialmente mascarado. Você pode digitar o número gravado no veículo e o sistema confirma se ele confere com o registro oficial.",
     },
   ],
   pagamento: [
@@ -51,7 +51,7 @@ const faqsByCategory: Record<string, FaqItem[]> = {
     {
       question: "Quanto custa para consultar placa?",
       answer:
-        "Temos diferentes opções de consulta a partir de R$ 13,90. A consulta básica gratuita mostra dados cadastrais, e os relatórios pagos incluem informações detalhadas como sinistro, leilão e débitos.",
+        "O preço vigente do relatório é exibido antes do pagamento. A validação da placa é gratuita.",
     },
     {
       question: "Posso usar cupom de desconto?",

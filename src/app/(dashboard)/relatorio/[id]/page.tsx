@@ -11,6 +11,11 @@ import { decodeChassi } from "@/lib/chassi";
 import { mascararChassi, mascararMotor } from "@/lib/identificador-veicular";
 import { ConferenciaIdentificador } from "./conferencia-identificador";
 import {
+  INDICADORES_DE_RISCO,
+  INDICADORES_INFORMATIVOS,
+  type IndicadoresSenatran,
+} from "@/lib/senatran/mapear";
+import {
   CheckCircle,
   AlertTriangle,
   XCircle,
@@ -352,7 +357,20 @@ export async function ReportContent({ report, consultaName, headerActions }: {
     proprietario?: Record<string, unknown>;
     renajud?: Record<string, unknown>;
     fipe?: Record<string, unknown>;
+    // Presentes apenas nos relatórios da fonte SENATRAN.
+    indicadores?: IndicadoresSenatran;
+    restricoes?: string[];
+    licenciamento?: Record<string, unknown>;
+    comunicacao_venda?: Record<string, unknown>;
   };
+  const ind = data.indicadores;
+  const restricoesRegistro = data.restricoes ?? [];
+  const riscosSenatran = ind
+    ? [
+        ...INDICADORES_DE_RISCO.filter(([k]) => ind[k]).map(([, rotulo]) => rotulo),
+        ...(restricoesRegistro.length ? ["Restrições no registro do veículo"] : []),
+      ]
+    : [];
   const vRaw = data.veiculo || {};
   const str = (val: unknown) => (val ? String(val) : "");
 
@@ -412,7 +430,7 @@ export async function ReportContent({ report, consultaName, headerActions }: {
   const dateStr = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(report.createdAt);
 
   // ── Análise de comercialização (estimativa, com base nos itens consultados) ──
-  const temModulosRisco = !!(data.debitos || data.gravame || data.leilao || data.roubo_furto || data.recall);
+  const temModulosRisco = !!(ind || data.debitos || data.gravame || data.leilao || data.roubo_furto || data.recall);
   const anoModeloNum = parseInt(g("anoModelo", "ano_modelo")) || 0;
   const idadeVeiculo = anoModeloNum ? new Date().getFullYear() - anoModeloNum : 0;
   const fatoresComercializacao: { label: string; ok: boolean }[] = [];
@@ -424,6 +442,17 @@ export async function ReportContent({ report, consultaName, headerActions }: {
   if (data.gravame) {
     if (hasActiveGravame) { scoreComercializacao -= 25; fatoresComercializacao.push({ label: "Gravame ativo (financiamento)", ok: false }); }
     else fatoresComercializacao.push({ label: "Sem gravame ativo", ok: true });
+  }
+  if (ind) {
+    const pesos: Partial<Record<keyof IndicadoresSenatran, number>> = {
+      rouboFurto: 60, restricaoRenajud: 30, leilao: 25, restricaoReceitaFederal: 20,
+      alarme: 15, recall: 5, pendenciaEmissao: 5,
+    };
+    for (const [k, rotulo] of INDICADORES_DE_RISCO) {
+      if (ind[k]) { scoreComercializacao -= pesos[k] ?? 0; fatoresComercializacao.push({ label: rotulo, ok: false }); }
+    }
+    if (restricoesRegistro.length) { scoreComercializacao -= 15; fatoresComercializacao.push({ label: "Restrições no registro", ok: false }); }
+    if (!riscosSenatran.length) fatoresComercializacao.push({ label: "Sem indicadores de restrição", ok: true });
   }
   if (idadeVeiculo >= 15) { scoreComercializacao -= 12; fatoresComercializacao.push({ label: `Idade do veículo: ${idadeVeiculo} anos`, ok: false }); }
   else if (idadeVeiculo >= 10) { scoreComercializacao -= 6; fatoresComercializacao.push({ label: `Idade do veículo: ${idadeVeiculo} anos`, ok: true }); }
@@ -539,6 +568,7 @@ export async function ReportContent({ report, consultaName, headerActions }: {
                 const riscos: string[] = [];
                 if (hasDebitos) riscos.push("Débitos pendentes");
                 if (hasActiveGravame) riscos.push("Gravame ativo (financiamento)");
+                riscos.push(...riscosSenatran);
                 const temRisco = riscos.length > 0;
                 return (
                   <div style={{
@@ -580,9 +610,18 @@ export async function ReportContent({ report, consultaName, headerActions }: {
             if (data.debitos) cards.push({ icon: CreditCard, label: "Débitos", status: hasDebitos ? "Possui problemas" : "Tudo ok", danger: !!hasDebitos });
             if (data.multas) { const p = temOcorrencia(data.multas); cards.push({ icon: AlertTriangle, label: "Multas / Infrações", status: p ? "Possui problemas" : "Tudo ok", danger: p }); }
             if (data.gravame) cards.push({ icon: Lock, label: "Gravame", status: hasActiveGravame ? "Possui problemas" : "Tudo ok", danger: hasActiveGravame });
+            if (ind) {
+              const cartao = (icon: LucideIcon, label: string, alerta: boolean) =>
+                cards.push({ icon, label, status: alerta ? "Consta registro" : "Nada consta", danger: alerta });
+              cartao(Shield, "Roubo e Furto", ind.rouboFurto);
+              cartao(AlertTriangle, "Leilão", ind.leilao);
+              cartao(Lock, "Restrições Renajud", ind.restricaoRenajud);
+              cartao(Lock, "Restrições do registro", restricoesRegistro.length > 0);
+              cartao(AlertTriangle, "Recall", ind.recall);
+            }
             if (data.leilao) { const p = temOcorrencia(data.leilao); cards.push({ icon: AlertTriangle, label: "Leilão", status: p ? "Possui problemas" : "Tudo ok", danger: p }); }
-            if (data.roubo_furto) { const p = temOcorrencia(data.roubo_furto); cards.push({ icon: Shield, label: "Roubo e Furto", status: p ? "Possui problemas" : "Tudo ok", danger: p }); }
-            if (data.recall) { const p = temOcorrencia(data.recall); cards.push({ icon: AlertTriangle, label: "Recall", status: p ? "Fique atento" : "Tudo ok", danger: p }); }
+            if (!ind && data.roubo_furto) { const p = temOcorrencia(data.roubo_furto); cards.push({ icon: Shield, label: "Roubo e Furto", status: p ? "Possui problemas" : "Tudo ok", danger: p }); }
+            if (!ind && data.recall) { const p = temOcorrencia(data.recall); cards.push({ icon: AlertTriangle, label: "Recall", status: p ? "Fique atento" : "Tudo ok", danger: p }); }
             if (data.renajud) { const p = temOcorrencia(data.renajud); cards.push({ icon: Lock, label: "Restrições Renajud", status: p ? "Possui problemas" : "Tudo ok", danger: p }); }
             cards.push({ icon: Shield, label: "Comercialização", status: scoreComercializacao >= 80 ? "Baixo risco" : scoreComercializacao >= 55 ? "Risco moderado" : "Risco elevado", danger: scoreComercializacao < 55 });
             return (
@@ -647,6 +686,25 @@ export async function ReportContent({ report, consultaName, headerActions }: {
               </p>
             </SectionBody>
           </div>
+
+          {/* ═══════════════ SITUAÇÃO NO REGISTRO (SENATRAN) ═══════════════ */}
+          {ind && (
+            <div style={{ padding: "0 8px" }}>
+              <SectionBar icon={Shield} title="Indicadores e Restrições" accent="#1e293b" />
+              <SectionBody noPad>
+                <StripedRows
+                  rows={[...INDICADORES_DE_RISCO, ...INDICADORES_INFORMATIVOS].map(
+                    ([k, rotulo]): [string, string] => [rotulo, ind[k] ? "Sim" : "Não"]
+                  )}
+                />
+                <StripedRows
+                  rows={restricoesRegistro.map((r, i): [string, string] => [`Restrição ${i + 1}`, r])}
+                />
+              </SectionBody>
+            </div>
+          )}
+          <GenericSection icon={FileText} title="Licenciamento" accent="#1e293b" data={data.licenciamento} />
+          <GenericSection icon={FileText} title="Comunicação de Venda" accent="#1e293b" data={data.comunicacao_venda} />
 
           {/* ═══════════════ FATURAMENTO ═══════════════ */}
           {(() => {

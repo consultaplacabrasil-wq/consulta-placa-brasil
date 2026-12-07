@@ -241,11 +241,10 @@ export default async function SobrePage() {
                   <CheckCircle className="w-5 h-5 text-[#FF4D30] mt-0.5 shrink-0" />
                   <div>
                     <p className="font-semibold text-[#0F172A] text-sm">
-                      Consulta veicular completa
+                      Consulta veicular por placa
                     </p>
                     <p className="text-xs text-[#64748B]">
-                      Relatórios com histórico, sinistro, leilão, gravame,
-                      débitos e multas
+                      Dados cadastrais, restrições, roubo/furto, leilão e recall
                     </p>
                   </div>
                 </div>
