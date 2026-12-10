@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { request } from "node:https";
 import type { ConfigSenatran } from "./config";
-import { ErroSenatran, MENSAGEM_INDISPONIVEL, erroDoPgcc } from "./erros";
+import { ErroSenatran, MENSAGEM_INDISPONIVEL, erroDoPgcc, erroTemporario } from "./erros";
 
 const TIMEOUT_MS = 30_000;
 
@@ -118,10 +118,7 @@ export async function consultarVeiculo(
   try {
     resposta = await transporte(url, cabecalhos, config);
   } catch (err) {
-    throw new ErroSenatran(
-      `PGCC sem resposta: ${err instanceof Error ? err.message : "erro de rede"}`,
-      MENSAGEM_INDISPONIVEL
-    );
+    throw erroTemporario(`PGCC sem resposta: ${err instanceof Error ? err.message : "erro de rede"}`);
   }
 
   let json: unknown;

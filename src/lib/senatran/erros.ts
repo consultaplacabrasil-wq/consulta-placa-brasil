@@ -10,7 +10,11 @@ export class ErroSenatran extends Error {
     message: string,
     readonly mensagemUsuario: string,
     readonly status: number = 502,
-    readonly codigo?: string
+    readonly codigo?: string,
+    /** Falha temporária: vale tentar de novo com o MESMO hash (não foi consumido). */
+    readonly retentavel: boolean = false,
+    /** O PGCC recusou o hash (inválido, vencido ou já consumido): é preciso gerar outro. */
+    readonly hashRecusado: boolean = false
   ) {
     super(message);
     this.name = "ErroSenatran";
@@ -20,6 +24,11 @@ export class ErroSenatran extends Error {
 export const MENSAGEM_INDISPONIVEL =
   "A base oficial está temporariamente indisponível. Seu crédito não foi " +
   "utilizado. Tente novamente em alguns minutos.";
+
+/** Falha de rede/temporária falando com a iMonitore ou o SERPRO. */
+export function erroTemporario(detalhe: string): ErroSenatran {
+  return new ErroSenatran(detalhe, MENSAGEM_INDISPONIVEL, 502, undefined, true);
+}
 
 /** Traduz o `code` do ProblemDetail (RFC 9457) do PGCC em mensagem de tela. */
 export function erroDoPgcc(
@@ -50,5 +59,9 @@ export function erroDoPgcc(
       codigo
     );
   }
-  return new ErroSenatran(tecnico, MENSAGEM_INDISPONIVEL, 502, codigo);
+  // 422 = hash recusado pelo PGCC; 5xx = falha temporária da base.
+  if (status === 422) {
+    return new ErroSenatran(tecnico, MENSAGEM_INDISPONIVEL, 502, codigo, false, true);
+  }
+  return new ErroSenatran(tecnico, MENSAGEM_INDISPONIVEL, 502, codigo, status >= 500);
 }

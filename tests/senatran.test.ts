@@ -223,3 +223,55 @@ test("modo certificado não envia Authorization; modo chaves exige as duas chave
     /SERPRO_CONSUMER_KEY/
   );
 });
+
+function serproSequencia(respostas: { status: number; corpo: unknown }[]) {
+  const hashes: string[] = [];
+  const transporte: Transporte = async (_url, headers) => {
+    hashes.push(headers["x-jwt"]);
+    const r = respostas.shift() ?? { status: 200, corpo: [dtoCompleto] };
+    return { status: r.status, corpo: JSON.stringify(r.corpo) };
+  };
+  return { transporte, hashes };
+}
+const semEspera = async () => {};
+
+test("falha temporária do SERPRO repete com o MESMO hash, sem gerar outro", async () => {
+  const gcc = gccFalsa();
+  const s = serproSequencia([
+    { status: 502, corpo: { code: "SERVICO_INDISPONIVEL" } },
+    { status: 502, corpo: { code: "SERVICO_INDISPONIVEL" } },
+  ]);
+  const r = await consultarSenatran("ABC1D23", "a", { config, buscar: gcc.buscar, transporte: s.transporte, esperar: semEspera });
+  assert.equal(r.veiculo.placa, "ABC1D23");
+  assert.deepEqual(s.hashes, ["jwt-do-hash", "jwt-do-hash", "jwt-do-hash"]);
+  assert.equal(gcc.chamadas.filter((c) => c.url.endsWith("/sync")).length, 1);
+});
+
+test("desiste após 3 tentativas com o mesmo hash", async () => {
+  const gcc = gccFalsa();
+  const falha = { status: 502, corpo: { code: "SERVICO_INDISPONIVEL" } };
+  const s = serproSequencia([falha, falha, falha, falha]);
+  await assert.rejects(
+    consultarSenatran("ABC1D23", "a", { config, buscar: gcc.buscar, transporte: s.transporte, esperar: semEspera }),
+    ErroSenatran
+  );
+  assert.equal(s.hashes.length, 3);
+  assert.equal(gcc.chamadas.filter((c) => c.url.endsWith("/sync")).length, 1);
+});
+
+test("veículo não encontrado não é repetido", async () => {
+  const s = serproSequencia([{ status: 404, corpo: { code: "VEICULO_NAO_ENCONTRADO" } }]);
+  await assert.rejects(
+    consultarSenatran("ABC1D23", "a", { config, buscar: gccFalsa().buscar, transporte: s.transporte, esperar: semEspera }),
+    ErroSenatran
+  );
+  assert.equal(s.hashes.length, 1);
+});
+
+test("hash recusado (422) gera um novo hash uma única vez", async () => {
+  const gcc = gccFalsa();
+  const s = serproSequencia([{ status: 422, corpo: { code: "ERRO_JWT" } }]);
+  await consultarSenatran("ABC1D23", "a", { config, buscar: gcc.buscar, transporte: s.transporte, esperar: semEspera });
+  assert.equal(gcc.chamadas.filter((c) => c.url.endsWith("/sync")).length, 2);
+  assert.equal(s.hashes.length, 2);
+});
