@@ -4,6 +4,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { fonteSenatranAtiva, lerConfigSenatran, type ConfigSenatran } from "../src/lib/senatran/config";
 import { limparTokenEmCache } from "../src/lib/senatran/imonitore";
+import { limparBearerEmCache } from "../src/lib/senatran/serpro";
 import { consultarSenatran } from "../src/lib/senatran/consultar";
 import { mapearVeiculo } from "../src/lib/senatran/mapear";
 import { ErroSenatran } from "../src/lib/senatran/erros";
@@ -98,7 +99,10 @@ function serproFalso(status = 200, corpo: unknown = [dtoCompleto]) {
   return { transporte, chamadas };
 }
 
-beforeEach(() => limparTokenEmCache());
+beforeEach(() => {
+  limparTokenEmCache();
+  limparBearerEmCache();
+});
 
 test("descarta tudo que não está na lista autorizada", () => {
   const saida = JSON.stringify(mapearVeiculo(dtoCompleto));
@@ -181,4 +185,41 @@ test("veículo inexistente e base indisponível têm mensagens próprias", async
 test("fica desligada por padrão e exige configuração completa", () => {
   assert.equal(fonteSenatranAtiva({} as NodeJS.ProcessEnv), false);
   assert.throws(() => lerConfigSenatran({} as NodeJS.ProcessEnv), /IMONITORE_BASE_URL/);
+});
+
+test("modo chaves: troca Consumer Key/Secret por Bearer e o envia ao SERPRO", async () => {
+  const comChaves: ConfigSenatran = {
+    ...config,
+    certificado: undefined,
+    serproChaves: { key: "chave", secret: "segredo", tokenUrl: "https://gateway.exemplo/token" },
+  };
+  const gcc = gccFalsa();
+  const tokens: { url: string; auth?: string; corpo: string }[] = [];
+  const buscar = (async (url: string | URL, init?: RequestInit) => {
+    if (String(url) === "https://gateway.exemplo/token") {
+      tokens.push({ url: String(url), auth: (init?.headers as Record<string, string>)?.Authorization, corpo: String(init?.body) });
+      return Response.json({ access_token: "bearer-serpro", expires_in: 3600 });
+    }
+    return gcc.buscar(url, init);
+  }) as typeof fetch;
+  const serpro = serproFalso();
+  const deps = { config: comChaves, buscar, transporte: serpro.transporte };
+  await consultarSenatran("ABC1D23", "a", deps);
+  await consultarSenatran("ABC1D23", "b", deps);
+
+  assert.equal(tokens.length, 1, "o Bearer deve ser reaproveitado");
+  assert.equal(tokens[0].auth, `Basic ${Buffer.from("chave:segredo").toString("base64")}`);
+  assert.equal(tokens[0].corpo, "grant_type=client_credentials");
+  assert.equal(serpro.chamadas[0].headers.Authorization, "Bearer bearer-serpro");
+  assert.equal(serpro.chamadas[0].headers["x-jwt"], "jwt-do-hash");
+});
+
+test("modo certificado não envia Authorization; modo chaves exige as duas chaves", () => {
+  assert.throws(
+    () => lerConfigSenatran({
+      IMONITORE_BASE_URL: "https://x", IMONITORE_SECRET: "s", SERPRO_BASE_URL: "https://y",
+      SENATRAN_CNPJ: "1", SENATRAN_CASO_USO: "c", SERPRO_AUTH: "chaves",
+    } as unknown as NodeJS.ProcessEnv),
+    /SERPRO_CONSUMER_KEY/
+  );
 });

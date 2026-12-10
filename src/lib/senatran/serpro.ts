@@ -2,8 +2,9 @@
  * Cliente da Consulta Online Senatran (PGCC / SERPRO).
  * Especificação: <base>/v3/api-docs/Consulta Dados.
  *
- * A autenticação da chamada é o certificado de máquina e-CNPJ A1 (TLS mútuo),
- * por isso usa node:https em vez de fetch.
+ * A autenticação é, por padrão, o certificado de máquina e-CNPJ A1 (TLS mútuo),
+ * por isso usa node:https em vez de fetch. Alternativa, caso o SERPRO exija:
+ * chaves de acesso (Consumer Key/Secret) trocadas por um Bearer de 1 hora.
  */
 import { readFileSync } from "node:fs";
 import { request } from "node:https";
@@ -25,8 +26,9 @@ export type Transporte = (
 
 export const transporteComCertificado: Transporte = (url, headers, config) => {
   const cert = config.certificado;
-  const tls =
-    cert.tipo === "pfx"
+  const tls = !cert
+    ? {}
+    : cert.tipo === "pfx"
       ? { pfx: readFileSync(cert.pfxPath), passphrase: cert.senha }
       : {
           cert: readFileSync(cert.certPath),
@@ -49,23 +51,72 @@ export const transporteComCertificado: Transporte = (url, headers, config) => {
   });
 };
 
+let bearerEmCache: { chave: string; token: string; expiraEm: number } | null = null;
+
+export function limparBearerEmCache(): void {
+  bearerEmCache = null;
+}
+
+async function obterBearer(config: ConfigSenatran, buscar: typeof fetch): Promise<string> {
+  const chaves = config.serproChaves;
+  if (!chaves) throw new Error("chaves do SERPRO não configuradas");
+  const chave = `${chaves.tokenUrl}|${chaves.key}`;
+  if (bearerEmCache && bearerEmCache.chave === chave && Date.now() < bearerEmCache.expiraEm) {
+    return bearerEmCache.token;
+  }
+  let resposta: Response;
+  try {
+    resposta = await buscar(chaves.tokenUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${chaves.key}:${chaves.secret}`).toString("base64")}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: "grant_type=client_credentials",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch (err) {
+    throw new ErroSenatran(
+      `SERPRO sem resposta no token: ${err instanceof Error ? err.message : "erro de rede"}`,
+      MENSAGEM_INDISPONIVEL
+    );
+  }
+  const json = (await resposta.json().catch(() => ({}))) as { access_token?: string; expires_in?: number };
+  if (!resposta.ok || typeof json.access_token !== "string") {
+    // Sem corpo na mensagem: pode ecoar credencial.
+    throw new ErroSenatran(`SERPRO recusou as chaves de acesso (HTTP ${resposta.status})`, MENSAGEM_INDISPONIVEL);
+  }
+  bearerEmCache = {
+    chave,
+    token: json.access_token,
+    expiraEm: Date.now() + (json.expires_in ?? 3600) * 1000 - 60_000,
+  };
+  return json.access_token;
+}
+
 export async function consultarVeiculo(
   config: ConfigSenatran,
   placa: string,
   hashJwt: string,
-  transporte: Transporte = transporteComCertificado
+  transporte: Transporte = transporteComCertificado,
+  buscar: typeof fetch = fetch
 ): Promise<Record<string, unknown>> {
   const url = new URL(`${config.serproUrl}/api/v1/consultar/veiculo`);
   url.searchParams.set("placa", placa);
   url.searchParams.set("pagina", "1");
 
+  const cabecalhos: Record<string, string> = {
+    Accept: "application/json",
+    "x-jwt": hashJwt,
+    "x-cnpj-usuario": config.cnpj,
+  };
+  if (config.serproChaves) {
+    cabecalhos.Authorization = `Bearer ${await obterBearer(config, buscar)}`;
+  }
+
   let resposta: RespostaHttp;
   try {
-    resposta = await transporte(
-      url,
-      { Accept: "application/json", "x-jwt": hashJwt, "x-cnpj-usuario": config.cnpj },
-      config
-    );
+    resposta = await transporte(url, cabecalhos, config);
   } catch (err) {
     throw new ErroSenatran(
       `PGCC sem resposta: ${err instanceof Error ? err.message : "erro de rede"}`,

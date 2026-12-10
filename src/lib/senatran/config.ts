@@ -13,9 +13,13 @@
  *   SENATRAN_CNPJ             CNPJ da Consulta Placa Brasil (só dígitos)
  *   SENATRAN_CASO_USO         ex.: 50252026-00001
  *   SENATRAN_ANUENTE_CNPJ     CNPJ do anuente (modalidade indireta)
- *   Certificado de máquina e-CNPJ A1, fora da pasta do projeto, um dos dois:
- *     SERPRO_CERT_PFX_PATH + SERPRO_CERT_SENHA
- *     SERPRO_CERT_PEM_PATH + SERPRO_KEY_PEM_PATH (+ SERPRO_CERT_SENHA se cifrada)
+ *   Autenticação no SERPRO (SERPRO_AUTH, padrão "certificado"):
+ *   - certificado: e-CNPJ A1 de máquina (TLS mútuo), fora da pasta do projeto:
+ *       SERPRO_CERT_PFX_PATH + SERPRO_CERT_SENHA
+ *       SERPRO_CERT_PEM_PATH + SERPRO_KEY_PEM_PATH (+ SERPRO_CERT_SENHA se cifrada)
+ *   - chaves: Consumer Key/Secret da Área do Cliente (OAuth2, como no API Center):
+ *       SERPRO_CONSUMER_KEY + SERPRO_CONSUMER_SECRET
+ *       SERPRO_TOKEN_URL (opcional; padrão https://gateway.apiserpro.serpro.gov.br/token)
  */
 
 export interface ConfigSenatran {
@@ -25,9 +29,10 @@ export interface ConfigSenatran {
   cnpj: string;
   casoDeUso: string;
   anuenteCnpj?: string;
-  certificado:
+  certificado?:
     | { tipo: "pfx"; pfxPath: string; senha?: string }
     | { tipo: "pem"; certPath: string; keyPath: string; senha?: string };
+  serproChaves?: { key: string; secret: string; tokenUrl: string };
 }
 
 export function fonteSenatranAtiva(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -51,8 +56,19 @@ export function lerConfigSenatran(env: NodeJS.ProcessEnv = process.env): ConfigS
   const casoDeUso = obrigatoria("SENATRAN_CASO_USO");
 
   let certificado: ConfigSenatran["certificado"] | undefined;
+  let serproChaves: ConfigSenatran["serproChaves"] | undefined;
   const senha = env.SERPRO_CERT_SENHA;
-  if (env.SERPRO_CERT_PFX_PATH) {
+  if (env.SERPRO_AUTH === "chaves") {
+    const key = env.SERPRO_CONSUMER_KEY?.trim();
+    const secret = env.SERPRO_CONSUMER_SECRET?.trim();
+    if (!key) faltando.push("SERPRO_CONSUMER_KEY");
+    if (!secret) faltando.push("SERPRO_CONSUMER_SECRET");
+    serproChaves = {
+      key: key ?? "",
+      secret: secret ?? "",
+      tokenUrl: env.SERPRO_TOKEN_URL?.trim() || "https://gateway.apiserpro.serpro.gov.br/token",
+    };
+  } else if (env.SERPRO_CERT_PFX_PATH) {
     certificado = { tipo: "pfx", pfxPath: env.SERPRO_CERT_PFX_PATH, senha };
   } else if (env.SERPRO_CERT_PEM_PATH && env.SERPRO_KEY_PEM_PATH) {
     certificado = {
@@ -65,7 +81,7 @@ export function lerConfigSenatran(env: NodeJS.ProcessEnv = process.env): ConfigS
     faltando.push("SERPRO_CERT_PFX_PATH (ou SERPRO_CERT_PEM_PATH + SERPRO_KEY_PEM_PATH)");
   }
 
-  if (faltando.length > 0 || !certificado) {
+  if (faltando.length > 0 || (!certificado && !serproChaves)) {
     throw new Error(`Configuração SENATRAN incompleta: ${faltando.join(", ")}`);
   }
 
@@ -79,5 +95,6 @@ export function lerConfigSenatran(env: NodeJS.ProcessEnv = process.env): ConfigS
       ? soDigitos(env.SENATRAN_ANUENTE_CNPJ)
       : undefined,
     certificado,
+    serproChaves,
   };
 }

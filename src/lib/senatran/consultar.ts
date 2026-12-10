@@ -14,6 +14,6 @@ export async function consultarSenatran(
 ): Promise<RelatorioSenatran> {
   const config = deps.config ?? lerConfigSenatran();
   const hash = await gerarHash(config, referencia, deps.buscar);
-  const dto = await consultarVeiculo(config, placa, hash.jwt, deps.transporte);
+  const dto = await consultarVeiculo(config, placa, hash.jwt, deps.transporte, deps.buscar);
   return mapearVeiculo(dto);
 }
