@@ -98,11 +98,13 @@ if (!token) process.exit(1);
 console.log("\n2. Caso de uso");
 try {
   const lista = await chamar("/external-integration/api/integration/casos-de-uso", { token });
-  if (lista.status >= 300 || !Array.isArray(lista.json)) {
+  // A API devolve { casosUso: [...] } (a documentação mostra uma lista direta).
+  const itens = Array.isArray(lista.json) ? lista.json : lista.json.casosUso;
+  if (lista.status >= 300 || !Array.isArray(itens)) {
     erro(`não foi possível listar (HTTP ${lista.status})`);
   } else {
-    ok(`${lista.json.length} caso(s) de uso para o cliente: ${lista.json.map((c) => c.id).join(", ") || "nenhum"}`);
-    if (!lista.json.some((c) => c.id === casoUso)) {
+    ok(`${itens.length} caso(s) de uso para o cliente: ${itens.map((c) => c.id).join(", ") || "nenhum"}`);
+    if (!itens.some((c) => c.id === casoUso)) {
       erro(`o caso de uso ${casoUso} NÃO está na lista. Peça à iMonitore para cadastrá-lo neste ambiente.`);
     }
   }
